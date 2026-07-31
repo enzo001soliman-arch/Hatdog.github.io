@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MEDIA FEUD</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Arial&display=swap');
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Montserrat', Arial, sans-serif;
+    background:
+      radial-gradient(ellipse at top, #0c2b6b 0%, #041033 55%, #01041a 100%);
+    color:#fff;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:26px 16px 50px;
+    position:relative;
+    overflow-x:hidden;
+  }
+
+  /* STAGE FRAME */
+  .stage{
+    width:100%;
+    max-width:1100px;
+    background:linear-gradient(180deg, #0a1f52 0%, #071438 100%);
+    border:6px solid #d4af37;
+    border-radius:16px;
+    box-shadow: 0 0 40px rgba(212,175,55,0.35), inset 0 0 30px rgba(0,0,0,0.5);
+    padding:24px 30px 30px;
+    position:relative;
+  }
+
+  .logo{
+    text-align:center;
+    font-weight:900;
+    font-style:italic;
+    font-size:46px;
+    letter-spacing:1px;
+    margin:0 0 2px;
+    background:linear-gradient(180deg,#fff6d5 0%, #ffd34d 35%, #c98f0a 70%, #8a5a00 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    text-shadow:0 2px 0 rgba(0,0,0,0.4);
+  }
+  .logo span{ color:transparent; }
+  .subtitle{
+    text-align:center;
+    color:#9fb3d9;
+    font-size:12px;
+    letter-spacing:3px;
+    margin-bottom:6px;
+    font-weight:700;
+  }
+  .round-progress{
+    text-align:center;
+    color:#ffd34d;
+    font-size:12px;
+    letter-spacing:3px;
+    font-weight:700;
+    margin-bottom:18px;
+  }
+
+  /* ROUND NAV */
+  .round-nav{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    margin-bottom:18px;
+    flex-wrap:wrap;
+  }
+  .round-nav button{
+    font-family:inherit;
+    background:#0a1f52;
+    color:#9fb3d9;
+    border:1px solid #3a5590;
+    border-radius:20px;
+    padding:6px 14px;
+    font-size:11px;
+    font-weight:700;
+    cursor:pointer;
+    letter-spacing:1px;
+  }
+  .round-nav button.active{
+    color:#0a1f52;
+    background:#ffd34d;
+    border-color:#ffd34d;
+  }
+  .round-nav button:hover:not(.active){color:#fff;border-color:#ffd34d;}
+
+  /* QUESTION BANNER */
+  .question-banner{
+    background:linear-gradient(180deg,#122a66,#0a1f52);
+    border:2px solid #ffd34d;
+    border-radius:10px;
+    padding:14px 22px;
+    text-align:center;
+    margin-bottom:16px;
+    position:relative;
+  }
+  .question-text{
+    font-size:19px;
+    font-weight:700;
+    color:#fff;
+  }
+  .winner-box{
+    display:none;
+    padding:10px 0 4px;
+  }
+  .winner-text{
+    font-size:36px;
+    font-weight:900;
+    color:#ffd34d;
+    text-shadow:0 0 20px rgba(255,211,77,0.7);
+    margin-bottom:8px;
+  }
+  .winner-sub{
+    font-size:16px;
+    color:#fff;
+    font-weight:700;
+  }
+
+  /* TIMER */
+  .timer-row{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:14px;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+  }
+  .timer-box{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:#0a1f52;
+    border:3px solid #ffd34d;
+    border-radius:40px;
+    padding:6px 22px;
+  }
+  .timer-label{color:#9fb3d9;font-size:11px;letter-spacing:2px;font-weight:700;}
+  .timer-value{
+    font-size:26px;
+    font-weight:900;
+    color:#ffd34d;
+    min-width:36px;
+    text-align:center;
+  }
+  .timer-box.low-time{
+    border-color:#e0201f;
+    animation:pulse-timer 0.6s infinite;
+  }
+  .timer-box.low-time .timer-value{color:#ff5a52;}
+  @keyframes pulse-timer{
+    0%{box-shadow:0 0 0 rgba(224,32,31,0.6);}
+    50%{box-shadow:0 0 18px rgba(224,32,31,0.9);}
+    100%{box-shadow:0 0 0 rgba(224,32,31,0.6);}
+  }
+  .btn-start-timer{
+    font-family:inherit;
+    background:#ffd34d;
+    color:#0a1f52;
+    border:2px solid #ffd34d;
+    border-radius:30px;
+    padding:9px 20px;
+    font-size:13px;
+    font-weight:900;
+    letter-spacing:1px;
+    cursor:pointer;
+  }
+  .btn-start-timer:hover{background:#fff0bd;}
+  .btn-start-timer:disabled{
+    opacity:0.35;
+    cursor:not-allowed;
+    background:#3a5590;
+    color:#9fb3d9;
+    border-color:#3a5590;
+  }
+
+  /* BOARD */
+  .board{
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+    margin-bottom:22px;
+  }
+  .answer-row{
+    display:flex;
+    align-items:stretch;
+    height:58px;
+    border-radius:6px;
+    overflow:hidden;
+    cursor:pointer;
+    background:linear-gradient(180deg,#1a3a7a,#0e2456);
+    border:2px solid #4468ad;
+    perspective:600px;
+  }
+  .answer-row.disabled{cursor:not-allowed;opacity:0.5;}
+  .rank{
+    width:56px;
+    background:#0a1f52;
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;font-weight:900;color:#ffd34d;
+    border-right:2px solid #4468ad;
+    flex-shrink:0;
+  }
+  .answer-face{
+    flex:1;
+    display:flex;align-items:center;justify-content:center;
+    color:#5578b8;
+    font-size:16px;
+    font-weight:700;
+    letter-spacing:4px;
+    transition:transform .35s ease, background .2s ease;
+  }
+  .answer-row.revealed{
+    background:linear-gradient(180deg,#ffe9a8,#ffd34d);
+    border-color:#a97c00;
+  }
+  .answer-row.revealed .rank{
+    background:#a97c00;
+    color:#fff8e5;
+    border-right-color:#a97c00;
+  }
+  .answer-row.revealed .answer-face{
+    justify-content:space-between;
+    padding:0 20px;
+    color:#0a1f52;
+    font-size:17px;
+    letter-spacing:0;
+  }
+  .points{
+    background:#0a1f52;
+    color:#ffd34d;
+    font-weight:900;
+    padding:5px 14px;
+    border-radius:5px;
+    font-size:15px;
+    flex-shrink:0;
+  }
+
+  /* STRIKES */
+  .strikes-row{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:40px;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+  }
+  .strike-group{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .strike-label{color:#9fb3d9;font-size:11px;letter-spacing:2px;font-weight:700;min-width:120px;text-align:right;}
+  .strike-x{
+    width:40px;height:40px;
+    border:3px solid #7a1010;
+    border-radius:6px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:26px;font-weight:900;color:#7a1010;
+    background:#1a0505;
+    opacity:0.35;
+  }
+  .strike-x.active{
+    background:#e0201f;
+    color:#fff;
+    border-color:#ff5a52;
+    opacity:1;
+    box-shadow:0 0 16px rgba(224,32,31,0.8);
+  }
+
+  /* STRIKE FLASH OVERLAY */
+  .strike-flash{
+    position:fixed;
+    inset:0;
+    background:rgba(20,0,0,0.75);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:999;
+    pointer-events:none;
+  }
+  .strike-flash.show{display:flex;}
+  .strike-flash .big-x{
+    font-size:180px;
+    font-weight:900;
+    color:#ff2a20;
+    text-shadow:0 0 40px rgba(255,42,32,0.9);
+    animation:pop .45s ease;
+  }
+  @keyframes pop{
+    0%{transform:scale(0.3);opacity:0;}
+    60%{transform:scale(1.15);opacity:1;}
+    100%{transform:scale(1);opacity:1;}
+  }
+
+  /* SCOREBOARD */
+  .scoreboard{
+    display:flex;
+    justify-content:space-between;
+    gap:18px;
+    margin-bottom:18px;
+  }
+  .team{
+    flex:1;
+    background:#0a1f52;
+    border:3px solid #3a5590;
+    border-radius:10px;
+    padding:12px 16px;
+    text-align:center;
+    position:relative;
+    transition:border-color .2s ease, box-shadow .2s ease;
+  }
+  .team.active-turn{
+    border-color:#ffd34d;
+    box-shadow:0 0 20px rgba(255,211,77,0.55);
+  }
+  .turn-tag{
+    position:absolute;
+    top:-11px; left:50%; transform:translateX(-50%);
+    background:#ffd34d;
+    color:#0a1f52;
+    padding:1px 12px;
+    font-size:10px;
+    font-weight:900;
+    letter-spacing:2px;
+    border-radius:10px;
+    display:none;
+  }
+  .team.active-turn .turn-tag{display:block;}
+
+  .team-name{
+    background:transparent;
+    border:none;
+    color:#fff;
+    font-family:inherit;
+    font-size:14px;
+    font-weight:700;
+    text-align:center;
+    width:100%;
+    letter-spacing:1px;
+    margin-bottom:4px;
+  }
+  .score{font-size:38px;font-weight:900;color:#ffd34d;margin:2px 0;}
+  .score-adjust{font-size:10px;color:#6a83b8;}
+  .score-adjust button{
+    font-family:inherit;
+    background:#122a66;
+    color:#9fb3d9;
+    border:1px solid #3a5590;
+    border-radius:4px;
+    width:20px;height:20px;
+    font-size:11px;
+    cursor:pointer;
+    margin:0 3px;
+  }
+  .score-adjust button:hover{border-color:#ffd34d;color:#ffd34d;}
+
+  /* CONTROLS */
+  .controls{
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:10px;
+  }
+  .controls button{
+    font-family:inherit;
+    padding:11px 22px;
+    border-radius:6px;
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:1px;
+    cursor:pointer;
+    border:none;
+  }
+  .btn-strike{
+    background:#7a1010;
+    color:#fff;
+    border:2px solid #e0201f;
+  }
+  .btn-strike:hover{background:#e0201f;}
+  .btn-strike:disabled{opacity:0.3;cursor:not-allowed;}
+
+  .btn-next{
+    background:#ffd34d;
+    color:#0a1f52;
+    border:2px solid #ffd34d;
+  }
+  .btn-next:disabled{opacity:0.3;cursor:not-allowed;background:#3a5590;color:#9fb3d9;border-color:#3a5590;}
+
+  .btn-secondary{
+    background:transparent;
+    border:2px solid #3a5590;
+    color:#9fb3d9;
+  }
+  .btn-secondary:hover{color:#fff;border-color:#ffd34d;}
+
+  .footer-note{
+    text-align:center;
+    color:#5f78ad;
+    font-size:11px;
+    margin-top:6px;
+    letter-spacing:1px;
+  }
+</style>
+</head>
+<body>
+
+<div class="strike-flash" id="strikeFlash"><div class="big-x">✕</div></div>
+
+<div class="stage">
+  <h1 class="logo">MEDIA FEUD</h1>
+  <div class="subtitle">MISINFORMATION &bull; SCAMS &bull; NETIQUETTE &bull; DIGITAL FOOTPRINT &amp; MORE</div>
+  <div class="round-progress" id="roundProgress">ROUND 1 OF 6</div>
+
+  <div class="round-nav" id="roundNav"></div>
+
+  <div class="question-banner">
+    <div class="question-text" id="questionText">Loading...</div>
+    <div class="winner-box" id="winnerBox">
+      <div class="winner-text" id="winnerText"></div>
+      <div class="winner-sub" id="winnerSub"></div>
+    </div>
+  </div>
+
+  <div class="timer-row" id="timerRowEl">
+    <div class="timer-box" id="timerBox">
+      <span class="timer-label">TIME LEFT</span>
+      <span class="timer-value" id="timerValue">20</span>
+    </div>
+    <button class="btn-start-timer" id="startTimerBtn" onclick="startTimer()">▶ START TIMER</button>
+  </div>
+
+  <div class="board" id="board"></div>
+
+  <div class="strikes-row" id="strikesRowEl">
+    <div class="strike-group">
+      <span class="strike-label" id="strikeLabelA">TEAM 01 STRIKES</span>
+      <div class="strike-x" id="sA0">✕</div>
+      <div class="strike-x" id="sA1">✕</div>
+      <div class="strike-x" id="sA2">✕</div>
+    </div>
+    <div class="strike-group">
+      <span class="strike-label" id="strikeLabelB">TEAM 02 STRIKES</span>
+      <div class="strike-x" id="sB0">✕</div>
+      <div class="strike-x" id="sB1">✕</div>
+      <div class="strike-x" id="sB2">✕</div>
+    </div>
+  </div>
+
+  <div class="scoreboard">
+    <div class="team team-a" id="teamCardA">
+      <div class="turn-tag">YOUR TURN</div>
+      <input class="team-name" id="nameA" value="TEAM 01" />
+      <div class="score" id="scoreA">0</div>
+      <div class="score-adjust">
+        manual <button onclick="adjustScore('A',-10)">-</button><button onclick="adjustScore('A',10)">+</button>
+      </div>
+    </div>
+    <div class="team team-b" id="teamCardB">
+      <div class="turn-tag">YOUR TURN</div>
+      <input class="team-name" id="nameB" value="TEAM 02" />
+      <div class="score" id="scoreB">0</div>
+      <div class="score-adjust">
+        manual <button onclick="adjustScore('B',-10)">-</button><button onclick="adjustScore('B',10)">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls" id="controlsRowEl">
+    <button class="btn-strike" id="strikeBtn" onclick="callStrike()">✕ WRONG GUESS</button>
+    <button class="btn-next" id="nextBtn" onclick="nextRound()" disabled>NEXT ROUND ▶</button>
+  </div>
+  <div class="controls">
+    <button class="btn-secondary" onclick="loadRound(currentRound)">RESTART THIS ROUND</button>
+    <button class="btn-secondary" onclick="resetGame()">RESET GAME</button>
+  </div>
+
+  <div class="footer-note">BAWAT TURN, 20 SEGUNDO ANG ORAS &bull; PINDUTIN ANG "START TIMER" KAPAG HANDA NA MAGSAGOT &bull; BAWAT TEAM MAY SARILING 3 STRIKES</div>
+</div>
+
+<script>
+const ROUNDS = [
+  {
+    label: "ROUND 1 \u2014 COPYRIGHT",
+    question: "Magbigay ng mga bagay na bawal mong kopyahin nang walang permiso.",
+    answers: [
+      { text: "Kanta o musika", points: 30 },
+      { text: "Larawan", points: 26 },
+      { text: "Sanaysay o assignment ng iba", points: 20 },
+      { text: "Video o pelikula", points: 14 },
+      { text: "Disenyo o logo", points: 10 },
+    ],
+  },
+  {
+    label: "ROUND 2 \u2014 NETIQUETTE",
+    question: "Ano-ano ang mga bagay na bawal mong gawin sa tuwing ikaw ay online?",
+    answers: [
+      { text: "Mambastos o mang-away", points: 30 },
+      { text: "Magsinungaling o manloko", points: 24 },
+      { text: "Mangkalat ng tsismis", points: 18 },
+      { text: "Mang-spam", points: 16 },
+      { text: "Mang-troll", points: 12 },
+    ],
+  },
+  {
+    label: "ROUND 3 \u2014 SOBRANG PAGGAMIT NG INTERNET",
+    question: "Ano ang maaaring epekto ng sobrang paggamit ng cellphone o internet?",
+    answers: [
+      { text: "Nasisira ang mata", points: 28 },
+      { text: "Nawawalan ng tulog", points: 22 },
+      { text: "Bumababa ang grades", points: 20 },
+      { text: "Naiiwan sa totoong buhay/kaibigan", points: 16 },
+      { text: "Nasasanay sa masamang asal online", points: 14 },
+    ],
+  },
+  {
+    label: "ROUND 4 \u2014 VIRTUAL SELF",
+    question: "Ano ang mga paraan na ginagawa ng mga tao upang gumanda ang kanilang karakter sa internet?",
+    answers: [
+      { text: "Filter sa mga litrato", points: 30 },
+      { text: "Magpanggap na masaya kahit hindi", points: 24 },
+      { text: "Post lang ng magagandang bagay", points: 20 },
+      { text: "Magsinungaling tungkol sa sarili", points: 16 },
+      { text: "Gumamit ng fake account", points: 10 },
+    ],
+  },
+  {
+    label: "ROUND 5 \u2014 SCAMS & FRAUD",
+    question: "Magbigay ng mga bagay na hindi mo dapat ibigay sa hindi mo kakilalang tao online.",
+    answers: [
+      { text: "OTP", points: 32 },
+      { text: "Password", points: 26 },
+      { text: "Pera", points: 18 },
+      { text: "Address ng bahay", points: 14 },
+      { text: "Numero ng cellphone", points: 10 },
+    ],
+  },
+  {
+    label: "ROUND 6 \u2014 FAKE NEWS & DIGITAL FOOTPRINT",
+    question: "Magbigay ng dahilan kung bakit delikado ang mag-post nang basta-basta sa social media.",
+    answers: [
+      { text: "Puwedeng ma-screenshot", points: 30 },
+      { text: "Hindi na mabubura pa kahit i-delete", points: 24 },
+      { text: "Makikita ng future employer", points: 18 },
+      { text: "Puwedeng ikahiya balang araw", points: 16 },
+      { text: "Puwedeng magamit laban sa 'yo", points: 12 },
+    ],
+  },
+];
+
+let currentRound = 0;
+let scores = { A: 0, B: 0 };
+let strikeCounts = { A: 0, B: 0 };
+let activeTeam = 'A';      // whose turn it is to guess right now
+let roundLocked = false;   // true once round has concluded
+let revealedCount = 0;
+
+const TURN_SECONDS = 20;
+let timeLeft = TURN_SECONDS;
+let timerInterval = null;
+let timerRunning = false;
+
+function buildNav(){
+  const nav = document.getElementById('roundNav');
+  nav.innerHTML = '';
+  ROUNDS.forEach((r, i) => {
+    const btn = document.createElement('button');
+    btn.textContent = 'R' + (i+1);
+    btn.className = i === currentRound ? 'active' : '';
+    btn.onclick = () => loadRound(i);
+    nav.appendChild(btn);
+  });
+}
+
+function otherTeam(t){ return t === 'A' ? 'B' : 'A'; }
+function isOut(t){ return strikeCounts[t] >= 3; }
+
+function loadRound(i){
+  currentRound = i;
+  const r = ROUNDS[i];
+  document.getElementById('questionText').textContent = r.question;
+  document.getElementById('roundProgress').textContent = `${r.label} \u2014 ROUND ${i+1} OF ${ROUNDS.length}`;
+
+  // restore normal layout (in case we're coming back from the winner screen)
+  document.getElementById('board').style.display = '';
+  document.getElementById('timerRowEl').style.display = '';
+  document.getElementById('roundNav').style.display = '';
+  document.getElementById('strikesRowEl').style.display = '';
+  document.getElementById('controlsRowEl').style.display = '';
+  document.getElementById('nextBtn').style.display = '';
+  document.getElementById('strikeBtn').style.display = '';
+  document.getElementById('winnerBox').style.display = 'none';
+  document.getElementById('nextBtn').textContent = 'NEXT ROUND ▶';
+
+  strikeCounts = { A: 0, B: 0 };
+  roundLocked = false;
+  revealedCount = 0;
+  // alternate who starts each round, so both teams always get first crack somewhere
+  activeTeam = (i % 2 === 0) ? 'A' : 'B';
+
+  updateStrikeDisplay();
+  updateTurnDisplay();
+  document.getElementById('strikeBtn').disabled = false;
+  document.getElementById('strikeBtn').textContent = '✕ WRONG GUESS';
+  document.getElementById('nextBtn').disabled = true;
+
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+  r.answers.forEach((a, idx) => {
+    const row = document.createElement('div');
+    row.className = 'answer-row';
+    row.id = 'row-' + idx;
+    row.onclick = () => reveal(idx);
+    row.innerHTML = `
+      <div class="rank">${idx+1}</div>
+      <div class="answer-face" id="face-${idx}">???</div>
+    `;
+    board.appendChild(row);
+  });
+  buildNav();
+  readyNextTurn();
+}
+
+function updateTurnDisplay(){
+  document.getElementById('teamCardA').classList.toggle('active-turn', activeTeam === 'A' && !roundLocked);
+  document.getElementById('teamCardB').classList.toggle('active-turn', activeTeam === 'B' && !roundLocked);
+}
+
+function updateStrikeDisplay(){
+  ['A','B'].forEach(t => {
+    for(let i=0;i<3;i++){
+      document.getElementById('s'+t+i).classList.toggle('active', i < strikeCounts[t]);
+    }
+  });
+}
+
+function flashStrike(){
+  const flash = document.getElementById('strikeFlash');
+  flash.classList.add('show');
+  setTimeout(() => flash.classList.remove('show'), 500);
+}
+
+// ---- SOUND ENGINE (synthesized, no audio files needed) ----
+let audioCtx = null;
+function getCtx(){
+  if(!audioCtx){
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function beep(freq, duration, type, vol, delay){
+  const ctx = getCtx();
+  const startAt = ctx.currentTime + (delay || 0);
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type || 'sine';
+  osc.frequency.setValueAtTime(freq, startAt);
+  gain.gain.setValueAtTime(vol || 0.25, startAt);
+  gain.gain.exponentialRampToValueAtTime(0.001, startAt + duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(startAt);
+  osc.stop(startAt + duration + 0.02);
+}
+function playStartSound(){
+  beep(392, 0.12, 'sine', 0.2, 0);
+  beep(523, 0.16, 'sine', 0.2, 0.13);
+}
+function playCorrectSound(){
+  beep(523, 0.14, 'sine', 0.28, 0);
+  beep(659, 0.14, 'sine', 0.28, 0.13);
+  beep(784, 0.22, 'sine', 0.28, 0.26);
+}
+function playWrongSound(){
+  beep(180, 0.35, 'sawtooth', 0.3, 0);
+  beep(140, 0.4, 'sawtooth', 0.3, 0.12);
+}
+function playTimeUpSound(){
+  beep(160, 0.5, 'square', 0.28, 0);
+  beep(110, 0.6, 'square', 0.28, 0.18);
+}
+function playTickSound(urgent){
+  beep(urgent ? 1200 : 800, urgent ? 0.07 : 0.05, 'square', urgent ? 0.18 : 0.1, 0);
+}
+
+// ---- TIMER ----
+// Host clicks "Start Timer" for each turn, so there's time to read the
+// question out loud before the 30-second countdown begins.
+function startTimer(){
+  if(roundLocked || timerRunning) return;
+  timerRunning = true;
+  document.getElementById('startTimerBtn').disabled = true;
+  playStartSound();
+  clearInterval(timerInterval);
+  timeLeft = TURN_SECONDS;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if(timeLeft > 0) playTickSound(timeLeft <= 5);
+    if(timeLeft <= 0){
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timeUp();
+    }
+  }, 1000);
+}
+
+function stopTimer(){
+  clearInterval(timerInterval);
+  timerRunning = false;
+}
+
+function readyNextTurn(){
+  stopTimer();
+  timeLeft = TURN_SECONDS;
+  updateTimerDisplay();
+  const btn = document.getElementById('startTimerBtn');
+  btn.disabled = roundLocked;
+  btn.textContent = '▶ START TIMER';
+}
+
+function updateTimerDisplay(){
+  const box = document.getElementById('timerBox');
+  document.getElementById('timerValue').textContent = timeLeft;
+  box.classList.toggle('low-time', timeLeft <= 5 && timeLeft > 0);
+}
+
+function timeUp(){
+  if(roundLocked) return;
+  playTimeUpSound();
+  flashStrike();
+  strikeCounts[activeTeam]++;
+  updateStrikeDisplay();
+  advanceTurn();
+}
+
+// Moves control to the next eligible team. Skips a team that's already hit
+// 3 strikes; if BOTH teams are out, the round ends.
+function advanceTurn(){
+  const outA = isOut('A'), outB = isOut('B');
+  if(outA && outB){
+    endRound();
+    return;
+  }
+  if(outA){ activeTeam = 'B'; }
+  else if(outB){ activeTeam = 'A'; }
+  else { activeTeam = otherTeam(activeTeam); }
+  updateTurnDisplay();
+  readyNextTurn();
+}
+
+// Correct answer: points go to whichever team currently has the turn,
+// then control rotates to the other eligible team (strict turn-by-turn).
+function reveal(idx){
+  if(roundLocked) return;
+  const r = ROUNDS[currentRound];
+  const row = document.getElementById('row-' + idx);
+  if(row.classList.contains('revealed')) return;
+
+  row.classList.add('revealed');
+  const a = r.answers[idx];
+  document.getElementById('face-' + idx).innerHTML =
+    `<span>${a.text}</span><span class="points">${a.points}</span>`;
+  revealedCount++;
+  playCorrectSound();
+
+  scores[activeTeam] += a.points;
+  document.getElementById('score' + activeTeam).textContent = scores[activeTeam];
+
+  if(revealedCount === r.answers.length){
+    endRound();
+    return;
+  }
+
+  advanceTurn();
+}
+
+// Wrong guess: adds a strike to whichever team is currently answering.
+// Once a team hits 3 strikes they're "out" for the round and get skipped;
+// if both teams are out, the round ends.
+function callStrike(){
+  if(roundLocked) return;
+
+  playWrongSound();
+  strikeCounts[activeTeam]++;
+  updateStrikeDisplay();
+  flashStrike();
+
+  advanceTurn();
+}
+
+function endRound(){
+  roundLocked = true;
+  stopTimer();
+  document.getElementById('strikeBtn').disabled = true;
+  document.getElementById('nextBtn').disabled = false;
+  document.getElementById('startTimerBtn').disabled = true;
+  updateTurnDisplay();
+  ROUNDS[currentRound].answers.forEach((_, idx) => {
+    const row = document.getElementById('row-' + idx);
+    if(!row.classList.contains('revealed')) row.classList.add('disabled');
+  });
+
+  if(currentRound === ROUNDS.length - 1){
+    document.getElementById('nextBtn').textContent = '🏆 SHOW WINNER';
+  }
+}
+
+function nextRound(){
+  if(currentRound === ROUNDS.length - 1){
+    showWinner();
+    return;
+  }
+  const next = currentRound + 1;
+  loadRound(next);
+}
+
+function showWinner(){
+  document.getElementById('board').style.display = 'none';
+  document.getElementById('timerRowEl').style.display = 'none';
+  document.getElementById('roundNav').style.display = 'none';
+  document.getElementById('strikesRowEl').style.display = 'none';
+  document.getElementById('controlsRowEl').style.display = 'none';
+  document.getElementById('nextBtn').style.display = 'none';
+  document.getElementById('strikeBtn').style.display = 'none';
+
+  const nameA = document.getElementById('nameA').value || 'TEAM 01';
+  const nameB = document.getElementById('nameB').value || 'TEAM 02';
+  let resultText, resultSub;
+  if(scores.A > scores.B){
+    resultText = `🏆 ${nameA} WINS!`;
+    resultSub = `${nameA}: ${scores.A}  vs  ${nameB}: ${scores.B}`;
+    playCorrectSound();
+  } else if(scores.B > scores.A){
+    resultText = `🏆 ${nameB} WINS!`;
+    resultSub = `${nameB}: ${scores.B}  vs  ${nameA}: ${scores.A}`;
+    playCorrectSound();
+  } else {
+    resultText = `🤝 IT'S A TIE!`;
+    resultSub = `${nameA}: ${scores.A}  vs  ${nameB}: ${scores.B}`;
+  }
+
+  document.getElementById('questionText').textContent = '';
+  document.getElementById('roundProgress').textContent = 'FINAL RESULTS';
+  document.getElementById('winnerBox').style.display = 'block';
+  document.getElementById('winnerText').textContent = resultText;
+  document.getElementById('winnerSub').textContent = resultSub;
+}
+
+function adjustScore(team, delta){
+  scores[team] += delta;
+  if(scores[team] < 0) scores[team] = 0;
+  document.getElementById('score' + team).textContent = scores[team];
+}
+
+function resetGame(){
+  scores = { A: 0, B: 0 };
+  document.getElementById('scoreA').textContent = 0;
+  document.getElementById('scoreB').textContent = 0;
+  loadRound(0);
+}
+
+document.getElementById('nameA').addEventListener('input', e => {
+  document.getElementById('strikeLabelA').textContent = (e.target.value || 'TEAM 01') + ' STRIKES';
+});
+document.getElementById('nameB').addEventListener('input', e => {
+  document.getElementById('strikeLabelB').textContent = (e.target.value || 'TEAM 02') + ' STRIKES';
+});
+
+loadRound(0);
+</script>
+</body>
+</html>
